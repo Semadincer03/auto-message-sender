@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: message_db
+    environment:
+      POSTGRES_USER: message_user
+      POSTGRES_PASSWORD: 123
+      POSTGRES_DB: message_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U message_user -d message_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: message_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: .
+    container_name: message_sender_app
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://message_user:123@postgres:5432/message_db?sslmode=disable
+      REDIS_URL: redis:6379
+      REDIS_PASSWORD: ""
+      SERVER_PORT: 8080
+      WEBHOOK_URL: https://webhook.site/508c7e30-72f0-4fff-b152-042c325746ba
+      AUTH_KEY: INS.me1x9uMcyYGlhKKQVPoc.bO3j9aZwRTOcA2Ywo
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
