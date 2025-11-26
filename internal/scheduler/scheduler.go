@@ -55,9 +55,18 @@ func (s *Scheduler) Stop() {
 		return
 	}
 
+	select {
+	case <-s.stopChan:
+		return
+	default:
+		close(s.stopChan)
+	}
+
+	if s.ticker != nil {
+		s.ticker.Stop()
+	}
+
 	s.isRunning = false
-	s.ticker.Stop()
-	close(s.stopChan)
 	log.Println("Scheduler stopped")
 }
 
