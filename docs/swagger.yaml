@@ -1,4 +1,145 @@
+basePath: /api/v1
+definitions:
+  models.Message:
+    properties:
+      content:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      is_sent:
+        type: boolean
+      message_id:
+        type: string
+      phone_number:
+        type: string
+      sent_at:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.SchedulerStatusResponse:
+    properties:
+      is_running:
+        type: boolean
+      last_run_time:
+        type: string
+      messages_sent:
+        type: integer
+      next_run_in:
+        type: string
+    type: object
+  models.SentMessagesResponse:
+    properties:
+      messages:
+        items:
+          $ref: '#/definitions/models.Message'
+        type: array
+      page:
+        type: integer
+      page_size:
+        type: integer
+      total:
+        type: integer
+    type: object
+host: localhost:8080
 info:
   contact: {}
-paths: {}
+  title: Auto Message Sender API
+  version: "1.0"
+paths:
+  /messages/sent:
+    get:
+      consumes:
+      - application/json
+      description: Retrieves a paginated list of all sent messages
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Number of items per page
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SentMessagesResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get list of sent messages
+      tags:
+      - Messages
+  /scheduler/start:
+    post:
+      consumes:
+      - application/json
+      description: Starts the automatic message sending scheduler
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Start the message scheduler
+      tags:
+      - Scheduler
+  /scheduler/status:
+    get:
+      consumes:
+      - application/json
+      description: Get the current status of the message scheduler
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SchedulerStatusResponse'
+      summary: Get scheduler status
+      tags:
+      - Scheduler
+  /scheduler/stop:
+    post:
+      consumes:
+      - application/json
+      description: Stops the automatic message sending scheduler
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Stop the message scheduler
+      tags:
+      - Scheduler
 swagger: "2.0"

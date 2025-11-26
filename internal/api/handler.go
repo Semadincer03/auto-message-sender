@@ -23,6 +23,15 @@ func NewHandler(messageService service.MessageService, scheduler *scheduler.Sche
 	}
 }
 
+// StartScheduler godoc
+// @Summary Start the message scheduler
+// @Description Starts the automatic message sending scheduler
+// @Tags Scheduler
+// @Accept json
+// @Produce json
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Router /scheduler/start [post]
 func (h *Handler) StartScheduler(c *gin.Context) {
 	if h.scheduler.IsRunning() {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -39,6 +48,15 @@ func (h *Handler) StartScheduler(c *gin.Context) {
 	})
 }
 
+// StopScheduler godoc
+// @Summary Stop the message scheduler
+// @Description Stops the automatic message sending scheduler
+// @Tags Scheduler
+// @Accept json
+// @Produce json
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Router /scheduler/stop [post]
 func (h *Handler) StopScheduler(c *gin.Context) {
 	if !h.scheduler.IsRunning() {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -55,6 +73,14 @@ func (h *Handler) StopScheduler(c *gin.Context) {
 	})
 }
 
+// GetSchedulerStatus godoc
+// @Summary Get scheduler status
+// @Description Get the current status of the message scheduler
+// @Tags Scheduler
+// @Accept json
+// @Produce json
+// @Success 200 {object} models.SchedulerStatusResponse
+// @Router /scheduler/status [get]
 func (h *Handler) GetSchedulerStatus(c *gin.Context) {
 	isRunning, lastRun, messagesSent, nextRunIn := h.scheduler.GetStatus()
 
@@ -74,6 +100,18 @@ func (h *Handler) GetSchedulerStatus(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
+// GetSentMessages godoc
+// @Summary Get list of sent messages
+// @Description Retrieves a paginated list of all sent messages
+// @Tags Messages
+// @Accept json
+// @Produce json
+// @Param page query int false "Page number" default(1)
+// @Param page_size query int false "Number of items per page" default(10)
+// @Success 200 {object} models.SentMessagesResponse
+// @Failure 400 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /messages/sent [get]
 func (h *Handler) GetSentMessages(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "10"))

@@ -3,11 +3,11 @@ package main
 import (
 	"context"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -15,13 +15,17 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 
 	"github.com/Semadincer03/auto-message-sender/config"
+	_ "github.com/Semadincer03/auto-message-sender/docs"
 	"github.com/Semadincer03/auto-message-sender/internal/api"
 	"github.com/Semadincer03/auto-message-sender/internal/repository"
 	"github.com/Semadincer03/auto-message-sender/internal/scheduler"
 	"github.com/Semadincer03/auto-message-sender/internal/service"
 )
 
-//Auto Message Sender API
+// @title Auto Message Sender API
+// @version 1.0
+// @host localhost:8080
+// @BasePath /api/v1
 func main() {
 	if err := godotenv.Load(); err != nil {
 		log.Println("No .env file found, using system environment variables")
@@ -82,8 +86,10 @@ func setupRouter(handler *api.Handler) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.Default()
 
+	// Swagger documentation
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
+	// API routes
 	v1 := router.Group("/api/v1")
 	{
 		v1.POST("/scheduler/start", handler.StartScheduler)
